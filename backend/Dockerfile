@@ -1,11 +1,11 @@
-FROM golang:latest as builder
+FROM golang:latest AS builder
 WORKDIR /build
 COPY . .
 RUN go mod download
-RUN go build -o ./main
+RUN CGO_ENABLED=0 go build -o ./main
 
 FROM scratch
 WORKDIR /app
-COPY --from=builder /build/main ./main
-EXPOSE 80
-CMD ["./main"]
+COPY --from=builder /build/main .
+EXPOSE 8080
+CMD [ "./main" ]

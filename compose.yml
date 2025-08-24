@@ -1,22 +1,31 @@
 networks:
-  frontend:
-  backend:
+  nw_frontend:
+    driver: bridge
+  nw_backend:
+    driver: bridge
 
 services:
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      network: host
     networks:
-      - frontend
+      - nw_frontend
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      network: host
     networks:
-      - frontend
-      - backend
+      - nw_frontend
+      - nw_backend
   database:
     image: mysql:latest
+    command: [ "mysqld", "--authentication-policy=caching_sha2_password" ]
+    volumes:
+      - ./database/conf.d/:/etc/mysql/conf.d
     networks:
-      - backend
+      - nw_backend
     environment:
       MYSQL_ROOT_PASSWORD: 1234
     ports:
-      - "8080"
+      - 3306:3306
