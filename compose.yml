@@ -1,0 +1,22 @@
+networks:
+  frontend:
+  backend:
+
+services:
+  frontend:
+    build: ./frontend
+    networks:
+      - frontend
+  backend:
+    build: ./backend
+    networks:
+      - frontend
+      - backend
+  database:
+    image: mysql:latest
+    networks:
+      - backend
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+    ports:
+      - "8080"
